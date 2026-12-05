@@ -1,3 +1,4 @@
+import { AVATARS, renderAvatarHtml, renderAvatarPickerHtml } from '/avatars.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const home = $('#home');
 const room = $('#room');
@@ -8,7 +9,6 @@ const video = $('video', intro);
 const introPlay = $('.intro-play', intro);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const storageKey = 'podyolkoy.rooms.v1';
-const avatars = ['🎄', '🧣', '⛄', '🦌', '⭐', '🐻'];
 const present = '<div class="present" aria-hidden="true"><i></i><b></b><span>✦</span></div>';
 const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const normalizeCode = value => String(value || '').toUpperCase().replace(/[\s-]/g, '');
@@ -164,11 +164,8 @@ function openAuth(mode = 'login', resume = resumeExchange) {
     kk: ['Аты','Атыңыз кім?','Аватар','Электрондық пошта','Құпиясөз','Кемінде 8 таңба','Көрсету','Жасыру','Аккаунт құру','Кіру','Аккаунтыңыз бар ма?','Алғаш рет келдіңіз бе?','Тіркелу'],
     en: ['Name','What is your name?','Avatar','Email','Password','At least 8 characters','Show','Hide','Create an account','Sign in','Already have an account?','New here?','Register']
   }[accountLanguage];
-  const avatarLabels = ['Ёлка', 'Шарф', 'Снеговик', 'Олень', 'Звезда', 'Медведь'];
   const extra = create ? field(name, 'name', 'required maxlength="45" autocomplete="nickname" placeholder="' + html(placeholder) + '"') +
-    '<fieldset class="auth-avatars"><legend>' + avatarLabel + '</legend>' + avatars.map((avatar, index) =>
-      '<label><input type="radio" name="avatar" value="' + avatar + '" aria-label="' + avatarLabels[index] + '"' +
-      (index === 0 ? ' checked' : '') + '><span aria-hidden="true">' + avatar + '</span></label>').join('') + '</fieldset>' : '';
+    renderAvatarPickerHtml(AVATARS[0].id, accountLanguage, avatarLabel) : '';
   const password = '<label class="field" for="auth-password">' + passwordLabel + '</label><div class="auth-password">' +
     '<input id="auth-password" name="password" required type="password" minlength="8" maxlength="128" autocomplete="' +
     (create ? 'new-password' : 'current-password') + '"' + (create ? ' aria-describedby="auth-password-hint"' : '') + '>' +
@@ -246,8 +243,12 @@ function applyAccountLanguage() {
     if (element) element.textContent = row[column];
   }
   const profile = $('[data-action="profile"]');
-  profile.textContent = account ? account.avatar + ' ' + { ru:'Профиль', kk:'Профиль', en:'Profile' }[accountLanguage] :
-    { ru:'Войти', kk:'Кіру', en:'Sign in' }[accountLanguage];
+  if (account) {
+    profile.innerHTML = renderAvatarHtml(account.avatar, { size: 128, className: 'header-avatar', decorative: true, lang: accountLanguage }) +
+      '<span>' + html({ ru:'Профиль', kk:'Профиль', en:'Profile' }[accountLanguage]) + '</span>';
+  } else {
+    profile.textContent = { ru:'Войти', kk:'Кіру', en:'Sign in' }[accountLanguage];
+  }
 }
 
 async function showProfile() {
@@ -266,7 +267,8 @@ async function showProfile() {
     '<option value="' + key + '"' + (key === accountLanguage ? ' selected' : '') + '>' + label + '</option>').join('');
   const feed = notices.length ? '<ul class="room-list">' + notices.map(notice => '<li>' + html(notice.message) + '</li>').join('') +
     '</ul>' : '<p class="muted">' + noNotices + '</p>';
-  const node = showModal(title, '<div class="account-banner"><span class="account-avatar" aria-hidden="true">' + html(account.avatar) +
+  const node = showModal(title, '<div class="account-banner"><span class="account-avatar" aria-hidden="true">' +
+    renderAvatarHtml(account.avatar, { size: 256, className: 'account-avatar-img', decorative: true, lang: accountLanguage }) +
     '</span><div><small>' + name + '</small><strong>' + html(account.name) + '</strong><span>' + email + ' · ' + html(account.email) +
     '</span></div></div><div class="account-layout"><section class="account-gifts"><h3>' + gifts + '</h3>' +
     (items ? '<ul class="account-gift-list">' + items + '</ul>' : '<p class="muted">' + noGroups + '</p>') +
@@ -301,12 +303,16 @@ function editCredentials() {
 }
 
 function editProfile() {
-  const options = avatars.map(avatar => '<option'+(avatar === account.avatar ? ' selected' : '')+'>'+avatar+'</option>').join('');
-  const node = showModal('Изменить профиль',form(
-    field('Имя','name','required maxlength="45" value="'+html(account.name)+'"') +
-    '<label class="field">Аватар<select name="avatar">'+options+'</select></label>','Сохранить'));
-  bindForm(node,async data => {
-    await accountCall('profile',data);
+  const [title, nameLabel, avatarLabel, saveLabel] = {
+    ru: ['Изменить профиль', 'Имя', 'Аватар', 'Сохранить'],
+    kk: ['Профильді өзгерту', 'Аты', 'Аватар', 'Сақтау'],
+    en: ['Edit profile', 'Name', 'Avatar', 'Save']
+  }[accountLanguage];
+  const node = showModal(title, form(
+    field(nameLabel, 'name', 'required maxlength="45" value="' + html(account.name) + '"') +
+    renderAvatarPickerHtml(account.avatar, accountLanguage, avatarLabel), saveLabel));
+  bindForm(node, async data => {
+    await accountCall('profile', data);
     await showProfile();
   });
 }
@@ -365,7 +371,8 @@ function exchangePanel(group) {
     button('Войти в мини-игру', 'unbox', 'primary') + '</div></section>';
   const target = group.target;
   if (!target) return '';
-  return '<section class="panel"><h2>Подарок для ' + html(target.name) + ' ' + target.avatar + '</h2>' +
+  return '<section class="panel"><h2>Подарок для ' + html(target.name) + ' ' +
+    renderAvatarHtml(target.avatar, { size: 128, className: 'inline-avatar', decorative: true, lang: accountLanguage }) + '</h2>' +
     (target.letter ? '<blockquote class="received-letter">'+html(target.letter)+'</blockquote>' : '') +
     wishList(target.wishes, target.avoid) + '<div class="button-row">' +
     button('Написать получателю', 'outgoing') + button('Подобрать подарок', 'recipient-ideas') + button(group.me.bought ? '✓ Подарок куплен' : 'Подарок куплен', 'bought', 'primary', group.me.bought ? 'disabled' : '') +
@@ -377,8 +384,9 @@ function progressPanel(group) {
   const bar = count => '<div class="status-bar" aria-hidden="true"><b style="--progress:' + (count / total * 100) + '%"></b></div>';
   return '<section class="panel"><h2>Общий прогресс</h2><div class="panel-summary"><span>Подарки готовы</span><strong>' + bought + ' из ' + total +
     '</strong></div>' + bar(bought) + '<div class="panel-summary"><span>Подарки вручены</span><strong>' + got + ' из ' + total + '</strong></div>' + bar(got) +
-    '<ul class="participants">' + group.people.map(person => '<li>' + person.avatar + ' ' + html(person.name) +
-      (person.id === group.me.id ? ' (вы)' : '') + '</li>').join('') + '</ul></section>';
+    '<ul class="participants">' + group.people.map(person => '<li>' +
+      renderAvatarHtml(person.avatar, { size: 128, className: 'inline-avatar', decorative: true, lang: accountLanguage }) +
+      '<span>' + html(person.name) + (person.id === group.me.id ? ' (вы)' : '') + '</span></li>').join('') + '</ul></section>';
 }
 
 function inboxPanel(group) {
@@ -472,7 +480,8 @@ function receiveParcel() {
 function revealSanta() {
   if (!active?.santa) return;
   const { santa } = active;
-  const node = showModal('Кто был вашим Сантой?', '<div class="reveal-card"><div aria-hidden="true">' + html(santa.avatar) +
+  const node = showModal('Кто был вашим Сантой?', '<div class="reveal-card"><div aria-hidden="true">' +
+    renderAvatarHtml(santa.avatar, { size: 256, className: 'reveal-avatar', decorative: true, lang: accountLanguage }) +
     '</div><strong>' + html(santa.name) + '</strong></div>' +
     (active.me.got ? '<div class="button-row">' + button('Поблагодарить с фото', 'card','primary') + '</div>' : ''));
   $('.reveal-card', node).classList.add('reveal-card-open');
@@ -834,12 +843,12 @@ async function runDemo() {
   const existing = Object.entries(sessions).find(([, session]) => session.demo);
   if (existing) return loadRoom(existing[0]);
   const result = await api('', { anonymous:true, body: {
-    title: 'Зимний вечер', name: 'Вы', avatar: '⭐', budget: 5000, drawDate: dateInput(0), giftDate: dateInput(0)
+    title: 'Зимний вечер', name: 'Вы', avatar: 'ded-moroz', budget: 5000, drawDate: dateInput(0), giftDate: dateInput(0)
   } });
   const base = '/' + result.group.code;
   const people = await Promise.all([
-    api(base + '/join', { anonymous:true, body: { name: 'Амина', avatar: '🧣' } }),
-    api(base + '/join', { anonymous:true, body: { name: 'Данияр', avatar: '🦌' } })
+    api(base + '/join', { anonymous:true, body: { name: 'Амина', avatar: 'snegurochka' } }),
+    api(base + '/join', { anonymous:true, body: { name: 'Данияр', avatar: 'bear' } })
   ]);
   const giftIdeas = [{ title: 'Блокнот с плотной бумагой', note: 'Лучше без разлиновки' }, { title: 'Набор для какао', note: 'Тёмный шоколад и маршмеллоу' }];
   await Promise.all(people.map((entry, index) => api(base + '/wish', { anonymous:true, token: entry.token, body: { wishes: [giftIdeas[index]] } })));
@@ -1256,7 +1265,9 @@ async function pickEnvelope(control) {
   }
   game.dataset.stage = 'result';
   $('.draw-instruction',game).textContent = 'Ты даришь подарок';
-  $('.draw-next',game).innerHTML = '<p class="draw-result">'+html(active.target.avatar+' '+active.target.name)+'</p>' +
+  $('.draw-next',game).innerHTML = '<p class="draw-result">' +
+    renderAvatarHtml(active.target.avatar, { size: 128, className: 'inline-avatar', decorative: true, lang: accountLanguage }) +
+    ' <span>' + html(active.target.name) + '</span></p>' +
     button('Посмотреть вишлист','draw-wishlist','primary');
   $('[data-action="draw-wishlist"]',game).focus();
 }

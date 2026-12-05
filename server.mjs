@@ -50,7 +50,10 @@ const today = offset => new Date(Date.now() + offset + 5 * 3600000).toISOString(
 const day = 86400000;
 const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 const publicMember = member => ({ id: member.id, name: member.name, avatar: member.avatar });
-const safeAvatar = value => ['🎄', '🧣', '⛄', '🦌', '⭐', '🐻'].includes(value) ? value : '🎄';
+const safeAvatar = value => [
+  'ded-moroz', 'snegurochka', 'wolf', 'hare', 'girl-pink', 'big-ear', 'bear', 'crocodile', 'old-man', 'cat',
+  '🎄', '🌺', '🧣', '⛄', '🦌', '⭐', '🐻'
+].includes(value) ? value : 'ded-moroz';
 
 async function digest(token) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))), x => x.toString(16).padStart(2, '0')).join('');

@@ -1,4 +1,5 @@
 export const files = {
+  '/avatars.js': ['avatars.js', 'text/javascript; charset=utf-8'],
   '/lounge.css': ['lounge.css', 'text/css; charset=utf-8'],
   '/lounge.js': ['lounge.js', 'text/javascript; charset=utf-8'],
   '/lounge-sitting.webp': ['lounge-sitting.webp', 'image/webp'],
@@ -28,7 +29,14 @@ export const files = {
   '/winter-demo.webp': ['winter-demo.webp', 'image/webp'],
   '/winter-demo.mp4': ['winter-demo.mp4', 'video/mp4'],
   '/intro-poster.webp': ['intro-poster.webp', 'image/webp'],
-  '/intro.mp4': ['intro.mp4', 'video/mp4']
+  '/intro.mp4': ['intro.mp4', 'video/mp4'],
+  ...Object.fromEntries(
+    ['ded-moroz', 'snegurochka', 'wolf', 'hare', 'girl-pink', 'big-ear', 'bear', 'crocodile', 'old-man', 'cat']
+      .flatMap(id => [
+        ...([128, 256, 512].map(sz => [`/assets/avatars/${id}-${sz}.webp`, [`assets/avatars/${id}-${sz}.webp`, 'image/webp']])),
+        [`/assets/avatars/${id}-diecut-256.webp`, [`assets/avatars/${id}-diecut-256.webp`, 'image/webp']]
+      ])
+  )
 };
 
 function videoRange(range, length) {
