@@ -8,3 +8,13 @@ node_modules/
 *.tar.gz
 .openai/local*
 .env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+DEBUG_LOG.md
+POD-YOLKOY-HANDOFF.md
+PROGRESS.md
+.vscode/
