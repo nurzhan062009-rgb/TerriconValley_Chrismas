@@ -1,5 +1,6 @@
 export const files = {
   '/avatars.js': ['avatars.js', 'text/javascript; charset=utf-8'],
+  '/heroes.js': ['heroes.js', 'text/javascript; charset=utf-8'],
   '/lounge.css': ['lounge.css', 'text/css; charset=utf-8'],
   '/lounge.js': ['lounge.js', 'text/javascript; charset=utf-8'],
   '/lounge-sitting.webp': ['lounge-sitting.webp', 'image/webp'],
@@ -10,6 +11,11 @@ export const files = {
   '/lobby-hero-0.webp': ['lobby-hero-0.webp', 'image/webp'],
   '/lobby-hero-1.webp': ['lobby-hero-1.webp', 'image/webp'],
   '/lobby-hero-2.webp': ['lobby-hero-2.webp', 'image/webp'],
+  '/lobby-hero-3.webp': ['lobby-hero-3.webp', 'image/webp'],
+  '/lobby-hero-4.webp': ['lobby-hero-4.webp', 'image/webp'],
+  '/lobby-hero-5.webp': ['lobby-hero-5.webp', 'image/webp'],
+  '/lobby-hero-6.webp': ['lobby-hero-6.webp', 'image/webp'],
+  '/lobby-hero-7.webp': ['lobby-hero-7.webp', 'image/webp'],
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/landing.css': ['landing.css', 'text/css; charset=utf-8'],

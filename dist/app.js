@@ -1,4 +1,5 @@
 import { AVATARS, renderAvatarHtml, renderAvatarPickerHtml } from '/avatars.js';
+import { HEROES, resolveHeroIndex, heroName, heroDescription } from '/heroes.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const home = $('#home');
 const room = $('#room');
@@ -73,7 +74,7 @@ function remember({ token, group }, demo = false) {
 }
 
 function showModal(title, content) {
-  modal.classList.remove('letter-modal', 'auth-modal', 'account-modal');
+  modal.classList.remove('letter-modal', 'auth-modal', 'account-modal', 'hero-modal', 'game-modal');
   modal.setAttribute('aria-label', title);
   modalBody.innerHTML = '<div class="modal-header"><h2>' + html(title) + '</h2><button type="button" class="close" data-action="close" aria-label="Закрыть">×</button></div>' + content;
   if (!modal.open) modal.showModal();
@@ -1058,35 +1059,49 @@ async function nextGift() {
 
 
 // The three envelopes stage the same private result already assigned by the server.
-const lobbyHeroes = ['Северная следопытка', 'Лесной проводник', 'Зимняя путешественница'];
 let lobbyHero = 0;
 try {
-  const saved = Number(localStorage.getItem('podyolkoy.lobbyHero'));
-  if (lobbyHeroes[saved]) lobbyHero = saved;
+  lobbyHero = resolveHeroIndex(localStorage.getItem('podyolkoy.lobbyHero'));
 } catch { /* private browsing */ }
 
 function drawPuppet(hero, player = false) {
-  return '<span class="draw-puppet hero-' + hero + (player ? ' draw-player' : '') + '" aria-hidden="true"></span>';
+  return '<span class="draw-puppet hero-' + resolveHeroIndex(hero) + (player ? ' draw-player' : '') + '" aria-hidden="true"></span>';
 }
 
 function openDrawGame() {
   if (!active?.drawn || !active.target) return;
-  const node = showModal('Выбери героя',
-    '<div class="draw-hero-picker" data-code="'+html(active.code)+'">' +
-    lobbyHeroes.map((name,index) =>
-      '<button type="button" class="draw-hero-option" data-action="draw-select-hero" data-hero="'+index+'" aria-pressed="'+(index === lobbyHero)+'">' +
-      drawPuppet(index) + '<span>'+name+'</span></button>').join('') + '</div>' +
-    '<div class="button-row">' + button('Войти в лобби','draw-enter','primary') + '</div>');
-  $('.draw-hero-option[aria-pressed="true"]',node).focus();
+  const [title, enterLabel] = {
+    ru: ['Выбери героя', 'Войти в лобби'],
+    kk: ['Кейіпкерді таңда', 'Лоббиге кіру'],
+    en: ['Choose your hero', 'Enter lobby']
+  }[accountLanguage];
+  const node = showModal(title,
+    '<div class="draw-hero-picker" data-code="' + html(active.code) + '">' +
+    HEROES.map((hero, index) => {
+      const name = heroName(index, accountLanguage);
+      const desc = heroDescription(index, accountLanguage);
+      const selected = index === lobbyHero;
+      return '<button type="button" class="draw-hero-option' + (selected ? ' is-reacting' : '') + '" data-action="draw-select-hero" data-hero="' + index + '" aria-pressed="' + selected + '" style="--hero-accent:' + hero.accent + '">' +
+        drawPuppet(index) + '<strong>' + html(name) + '</strong><small>' + html(desc) + '</small></button>';
+    }).join('') + '</div>' +
+    '<div class="button-row">' + button(enterLabel, 'draw-enter', 'primary') + '</div>');
+  modal.classList.add('hero-modal');
+  $('.draw-hero-option[aria-pressed="true"]', node).focus();
 }
 
 function selectLobbyHero(control) {
   const picked = Number(control.dataset.hero);
-  if (!lobbyHeroes[picked]) return;
+  if (!Number.isInteger(picked) || !HEROES[picked]) return;
   lobbyHero = picked;
-  try { localStorage.setItem('podyolkoy.lobbyHero',String(picked)); } catch { /* private browsing */ }
+  try { localStorage.setItem('podyolkoy.lobbyHero', String(picked)); } catch { /* private browsing */ }
   for (const option of control.closest('.draw-hero-picker').querySelectorAll('button')) {
-    option.setAttribute('aria-pressed', option === control);
+    const isThis = option === control;
+    option.setAttribute('aria-pressed', isThis);
+    option.classList.remove('is-reacting');
+    if (isThis && !reduced.matches) {
+      void option.offsetWidth;
+      option.classList.add('is-reacting');
+    }
   }
 }
 
@@ -1099,7 +1114,7 @@ function enterDrawLobby() {
   const node = showModal('Мешок с именами',
     '<div class="draw-game" data-code="'+html(code)+'" data-stage="roam">' +
     '<div class="draw-set" tabindex="0" aria-label="Игровое поле"><div class="draw-lamp" aria-hidden="true"></div><div class="draw-snow" aria-hidden="true"></div><div class="draw-trail" aria-hidden="true"></div><div class="draw-shadow" aria-hidden="true"></div><div class="draw-cast" aria-hidden="true">' +
-    cast.map((_,i) => drawPuppet((i + 1) % lobbyHeroes.length)).join('') + (overflow > cast.length ? '<span class="draw-extra">+'+(overflow-cast.length)+'</span>' : '') +
+    cast.map((_,i) => drawPuppet((i + 1) % HEROES.length)).join('') + (overflow > cast.length ? '<span class="draw-extra">+'+(overflow-cast.length)+'</span>' : '') +
     '</div><button type="button" class="draw-bag" data-action="draw-bag" aria-label="Открыть мешок"></button>'+drawPuppet(lobbyHero,true)+'</div>' +
     '<div class="draw-controls"><p class="draw-instruction" role="status">Игрок: '+html(me.name)+'. WASD или стрелки — ходить. Пробел — прыгать.</p>' +
     '<div class="draw-pad" aria-label="Управление персонажем">' +

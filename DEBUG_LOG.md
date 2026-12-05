@@ -1,7 +1,7 @@
 # Debug Log
 
 ## Issues & Fixes
-(No issues logged yet.)
+- `image-generator` (`generate_image`) returned `INTERNAL (code 500): Internal error encountered` on all 5 hero sprite subagents. Fallback: generated `dist/lobby-hero-3.webp`..`dist/lobby-hero-7.webp` from the 3 base hero sprites using region-aware HSV recoloring + layered winter accessories (beanies, goggles, courier satchel, ushanka, beard) in Python/PIL, matching the exact painterly style, lighting, and scale.
 
 ## Out of scope findings
 - `dist/index.html` / `build-preview.mjs`: `build-preview.mjs` concatenates `dist/*.js` into a single `<script type="module">` for offline preview (`pod-yolkoy-cinema.html`). Not modified unless needed for our tasks.
