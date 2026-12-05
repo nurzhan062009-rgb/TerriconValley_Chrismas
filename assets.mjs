@@ -1,6 +1,7 @@
 export const files = {
   '/avatars.js': ['avatars.js', 'text/javascript; charset=utf-8'],
   '/heroes.js': ['heroes.js', 'text/javascript; charset=utf-8'],
+  '/minigame.js': ['minigame.js', 'text/javascript; charset=utf-8'],
   '/lounge.css': ['lounge.css', 'text/css; charset=utf-8'],
   '/lounge.js': ['lounge.js', 'text/javascript; charset=utf-8'],
   '/lounge-sitting.webp': ['lounge-sitting.webp', 'image/webp'],

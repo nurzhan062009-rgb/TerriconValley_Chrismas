@@ -1598,3 +1598,29 @@ details[open] > p { animation: answer-in .55s var(--ease-out); }
 @keyframes santa-name { from { transform:translateY(15px) rotateX(-30deg); opacity:0; } to { transform:none; opacity:1; } }
 @media (max-width:640px) { .account-layout { grid-template-columns:minmax(0,1fr); } }
 @media (prefers-reduced-motion:reduce) { .reveal-card-open > * { animation:none; } }
+
+.modal.game-modal { width:min(920px,calc(100% - 20px)); max-height:94dvh; padding:clamp(12px,2.5vw,22px); }
+.mg-shell { display:grid; gap:.65rem; }
+.mg-hud { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem; }
+.mg-stats { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
+.mg-pill { padding:.28rem .58rem; border-radius:999px; background:#152535; border:1px solid #59728880; color:#ecf1f5; font-size:.86rem; }
+.mg-combo { background:#594624; border-color:#ebc378; color:#ffe6a7; font-weight:700; }
+.mg-hud-actions { display:flex; align-items:center; gap:.4rem; }
+.mg-icon-btn { min-width:36px; min-height:36px; padding:.25rem .5rem; border-radius:8px; border:1px solid #67849a90; background:#1a2e40; color:#f4f0dc; cursor:pointer; font:inherit; }
+.mg-open-bag-top { padding:.35rem .75rem; font-size:.85rem; }
+.mg-stage { position:relative; width:100%; aspect-ratio:16 / 9; max-height:52dvh; border-radius:12px; overflow:hidden; border:1px solid #73899370; background:#102233; }
+.mg-canvas { display:block; width:100%; height:100%; touch-action:none; }
+.mg-canvas:focus-visible { outline:2px solid #ecd499; outline-offset:-2px; }
+.mg-overlay { position:absolute; inset:0; display:grid; place-items:center; padding:1rem; background:rgba(8,18,28,0.72); backdrop-filter:blur(3px); z-index:4; }
+.mg-overlay[hidden] { display:none; }
+.mg-card { max-width:440px; width:100%; padding:1.1rem 1.25rem; border-radius:12px; background:#132330; border:1px solid #cba365a8; color:#f6ecd8; text-align:center; display:grid; gap:.65rem; }
+.mg-card h3 { margin:0; font:400 1.45rem/1.15 Georgia,serif; color:#ffe5aa; }
+.mg-card p { margin:0; font-size:.92rem; color:#d7e5eb; }
+.mg-hero-switch { display:flex; align-items:center; justify-content:center; gap:.5rem; flex-wrap:wrap; }
+.mg-record-badge { color:#ffd87a !important; font-weight:700; }
+.mg-interact-btn { background:#355245 !important; border-color:#74a288 !important; }
+.draw-game .draw-pad button { min-width:46px; min-height:46px; font-size:1rem; }
+@media (max-width:600px) {
+  .mg-stage { aspect-ratio:4 / 3; max-height:46dvh; }
+  .mg-open-bag-top { display:none; }
+}

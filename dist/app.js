@@ -1,5 +1,6 @@
 import { AVATARS, renderAvatarHtml, renderAvatarPickerHtml } from '/avatars.js';
 import { HEROES, resolveHeroIndex, heroName, heroDescription } from '/heroes.js';
+import { mountMiniGame } from '/minigame.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const home = $('#home');
 const room = $('#room');
@@ -20,6 +21,7 @@ const dateInput = offset => {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 };
 let active;
+let activeMiniGame = null;
 let refreshTimer;
 let toastTimer;
 let introTimer;
@@ -74,6 +76,7 @@ function remember({ token, group }, demo = false) {
 }
 
 function showModal(title, content) {
+  if (activeMiniGame) { activeMiniGame.destroy(); activeMiniGame = null; }
   modal.classList.remove('letter-modal', 'auth-modal', 'account-modal', 'hero-modal', 'game-modal');
   modal.setAttribute('aria-label', title);
   modalBody.innerHTML = '<div class="modal-header"><h2>' + html(title) + '</h2><button type="button" class="close" data-action="close" aria-label="Закрыть">×</button></div>' + content;
@@ -1106,24 +1109,46 @@ function selectLobbyHero(control) {
 }
 
 function enterDrawLobby() {
-  const picker = $('.draw-hero-picker',modal);
+  const picker = $('.draw-hero-picker', modal);
   if (!active?.drawn || !active.target || picker?.dataset.code !== active.code) return;
-  const {people,me,code} = active;
-  const overflow = people.length - 1;
-  const cast = people.filter(member => member.id !== me.id).slice(0,5);
-  const node = showModal('Мешок с именами',
-    '<div class="draw-game" data-code="'+html(code)+'" data-stage="roam">' +
-    '<div class="draw-set" tabindex="0" aria-label="Игровое поле"><div class="draw-lamp" aria-hidden="true"></div><div class="draw-snow" aria-hidden="true"></div><div class="draw-trail" aria-hidden="true"></div><div class="draw-shadow" aria-hidden="true"></div><div class="draw-cast" aria-hidden="true">' +
-    cast.map((_,i) => drawPuppet((i + 1) % HEROES.length)).join('') + (overflow > cast.length ? '<span class="draw-extra">+'+(overflow-cast.length)+'</span>' : '') +
-    '</div><button type="button" class="draw-bag" data-action="draw-bag" aria-label="Открыть мешок"></button>'+drawPuppet(lobbyHero,true)+'</div>' +
-    '<div class="draw-controls"><p class="draw-instruction" role="status">Игрок: '+html(me.name)+'. WASD или стрелки — ходить. Пробел — прыгать.</p>' +
-    '<div class="draw-pad" aria-label="Управление персонажем">' +
-      [['left','←','Влево'],['up','↑','Вперёд'],['down','↓','Назад'],['right','→','Вправо'],['jump','Прыжок','Прыгнуть']].map(([dir,label,aria]) =>
-        '<button type="button" data-direction="'+dir+'" aria-label="'+aria+'">'+label+'</button>').join('') +
-    '</div><div class="draw-next"></div></div></div>');
-  const game = $('.draw-game',node);
-  enableLobby(game);
-  $('.draw-set',game).focus();
+  const { people, me, code } = active;
+  const cast = people.filter(member => member.id !== me.id).slice(0, 5);
+  const title = { ru: 'Мешок с именами', kk: 'Есімдер салынған қап', en: 'Bag with Names' }[accountLanguage];
+  const node = showModal(title,
+    '<div class="draw-game" data-code="' + html(code) + '" data-stage="roam">' +
+    '<div class="mg-mount"></div>' +
+    '<p class="draw-instruction mg-bag-hint" role="status" hidden></p>' +
+    '<div class="draw-next"></div></div>');
+  modal.classList.add('game-modal');
+  const game = $('.draw-game', node);
+  const mountEl = $('.mg-mount', game);
+
+  const openBagStage = () => {
+    if (!game.isConnected || active?.code !== code) return;
+    game.dataset.stage = 'choose';
+    mountEl.hidden = true;
+    const hint = $('.mg-bag-hint', game);
+    hint.hidden = false;
+    hint.textContent = { ru: 'Выбери один конверт.', kk: 'Бір конвертті таңдаңыз.', en: 'Choose an envelope.' }[accountLanguage];
+    $('.draw-next', game).innerHTML = ['✦', '❄', '☾'].map((mark, i) =>
+      '<button type="button" class="draw-envelope" data-action="draw-envelope" aria-label="Вытянуть конверт ' + (i + 1) + '"><span aria-hidden="true">' + mark + '</span></button>').join('');
+    $('.draw-envelope', game).focus();
+  };
+
+  activeMiniGame = mountMiniGame({
+    container: mountEl,
+    playerName: me.name,
+    initialHero: lobbyHero,
+    npcs: cast,
+    lang: accountLanguage,
+    reducedMotion: reduced.matches,
+    onHeroChange: nextHero => {
+      lobbyHero = nextHero;
+      try { localStorage.setItem('podyolkoy.lobbyHero', String(nextHero)); } catch { /* private browsing */ }
+    },
+    onOpenBag: openBagStage,
+    onClose: () => modal.close()
+  });
 }
 
 const lobbyKeys = {
@@ -1377,6 +1402,9 @@ const actions = {
   card: () => chat('recipient', true)
 };
 
+modal.addEventListener('close', () => {
+  if (activeMiniGame) { activeMiniGame.destroy(); activeMiniGame = null; }
+});
 document.addEventListener('click', async event => {
   const element = event.target.closest('[data-action]');
   if (!element || element.disabled) return;

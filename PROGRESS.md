@@ -2,24 +2,26 @@
 
 ## Current Status
 - Branch: `feature/photo-avatars-heroes-minigame`
-- Active stage: Task 2 — Hero Characters & Animations
+- Active stage: Complete (all 3 tasks finished & verified)
 
 ## Completed
 - Project structure, build system (`assets.mjs`, `local.mjs`, `build.mjs`), tests (`npm test`: 9/9 passing), and server (`server.mjs`, `dist/app.js`, `dist/winter.css`) analyzed.
 - Git repository initialized, baseline committed, and `feature/photo-avatars-heroes-minigame` branch checked out.
-- **Task 1 (Photo Avatars)**:
-  - Extracted 10 circular & die-cut photo sticker avatars from `avatars-sheet.png` into `dist/assets/avatars/<id>-{128,256,512}.webp` and `<id>-diecut-256.webp` (`ded-moroz`, `snegurochka`, `wolf`, `hare`, `girl-pink`, `big-ear`, `bear`, `crocodile`, `old-man`, `cat`).
-  - Created single source of truth `dist/avatars.js` with i18n labels (`ru`, `kk`, `en`), legacy emoji fallback mapping (`LEGACY_AVATAR_MAP`), `renderAvatarHtml`, and `renderAvatarPickerHtml`.
-  - Registered all avatar assets and `/avatars.js` in `assets.mjs`; updated `safeAvatar` in `server.mjs`.
-  - Updated registration modal, header profile button, personal cabinet, edit profile modal, room participants, target heading, draw result, and reveal card in `dist/app.js` and `dist/winter.css`.
-  - Verified with `npm test` (9/9), `npm run build`, and headless Chrome (desktop 1280x800 + mobile 390x844, 0 console errors, 0 overflow).
+- **Task 1 (Photo Avatars)** — committed (`554b29b`).
+- **Task 2 (Hero Characters & Animations)** — committed (`4d0f062`).
+- **Task 3 (Mini-game "Мешок с именами")**:
+  - Created `dist/minigame.js` with `mountMiniGame` canvas engine (`requestAnimationFrame` delta-time loop, `devicePixelRatio` scaling, Y-depth sorting, snowy forest + lantern flicker + parallax snow + vignette).
+  - Implemented full gameplay: collectible glowing envelopes/gifts, delivery to Santa's sack with bounce/sparkle/combo/score popups, 60s timer, rising difficulty, rolling snowballs (jumpable with parabolic arc & landing puff), snowdrifts (slowdown), telegraphed falling icicles, 3 lives with blink/shake, and 4 power-ups (`⚡` speed, `🧲` magnet, `×2` double points, `⏱` +10s).
+  - Integrated wandering NPC room members using the 8 hero sprites, Start screen with hero switcher, Pause (`Esc`/`P` and tab `visibilitychange`), Game Over with `localStorage` best score, WebAudio synthesized SFX with mute toggle (unlocked on user gesture), keyboard + touch D-pad/Jump/Interact controls, and full `destroy()` cleanup on modal close/reopen.
+  - Preserved Secret Santa envelope draw flow (`✦`, `❄`, `☾` -> `/openassignment` -> target reveal).
+  - Localized all new mini-game UI strings across `ru`, `kk`, `en`.
+  - Verified with `npm test` (9/9), `npm run build`, and headless Chrome (desktop & mobile, 0 console errors).
 
 ## In Progress
-- Task 2: Expanding hero roster to 8+ heroes + procedural/sprite animation system + updating `Выбери героя` modal.
+- None.
 
 ## Remaining
-- Task 3: Upgrade mini-game `Мешок с именами` into full canvas-based mini-game with gameplay, hazards, power-ups, NPCs, audio, touch/keyboard controls, and clean lifecycle.
-- Final verification & browser checks.
+- None.
 
 ## Decisions
 - Files served by the app live in `dist/` and must be registered in `assets.mjs` (used by both `local.mjs` and `build.mjs`).
