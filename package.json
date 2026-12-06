@@ -1,0 +1,13 @@
+{
+  "name": "pod-yolkoy",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node local.mjs",
+    "build": "node build.mjs",
+    "build:guide": "esbuild winter-scenes.mjs --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=dist/guide-scene.bundle.js",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "0.25.12", "three": "0.180.0" }
+}

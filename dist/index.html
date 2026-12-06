@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Устройте Тайного Санту для своей компании. Соберите друзей, напишите пожелания и узнайте, кому готовить подарок.">
+  <meta name="theme-color" content="#0a111d">
+  <title>Под ёлкой — Тайный Санта</title>
+  <link rel="preload" as="image" href="/winter-gifts.webp">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/winter.css">
+  <link rel="stylesheet" href="/lounge.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/guide.js"></script>
+  <script type="module" src="/winter.js"></script>
+  <script type="module" src="/lounge.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Под ёлкой, на главную"><span class="brand-sprig" aria-hidden="true">♠</span><span>Под ёлкой</span></a>
+      <nav aria-label="Меню">
+        <a href="/#how">Правила игры</a>
+        <a href="/#ideas">Идеи подарков</a>
+        <button class="quiet" data-action="rooms">Мои обмены</button>
+        <button class="quiet" data-action="profile">Войти</button>
+      </nav>
+    </div>
+  </header>
+  <main id="home" tabindex="0" aria-label="Горизонтальная история «Под ёлкой»">
+    <section class="winter-track" aria-label="Ёлка и хоровод">
+      <div class="hero winter-shot">
+        <div class="winter-landscape" aria-hidden="true"><canvas></canvas><div class="winter-flurry"></div></div>
+        <canvas class="foreground-snow" aria-hidden="true"></canvas>
+      </div>
+    </section>
+    <section id="story" class="winter-story" aria-labelledby="main-title">
+      <div class="wrap winter-story-copy">
+        <h1 id="main-title">Под ёлкой</h1>
+        <p>Тайный Санта для вашей компании. Соберите друзей, оставьте пожелания и узнайте, кому готовить подарок.</p>
+        <div class="poster-actions">
+          <button class="button gold-button" data-action="create">Создать обмен</button>
+          <a class="poster-link" href="#join">У меня есть код</a>
+        </div>
+      </div>
+    </section>
+    <section id="join" class="join-strip winter-join" aria-labelledby="join-title">
+      <canvas class="winter-thread" aria-hidden="true"></canvas>
+      <div class="wrap join-inner" data-reveal>
+        <div>
+          <p class="kicker">По приглашению</p>
+          <h2 id="join-title">Вас уже позвали?</h2>
+          <p>Возьмите код из приглашения — восемь букв и цифр.</p>
+        </div>
+        <form id="quick-join">
+          <label for="invite-code">Код обмена</label>
+          <div class="quick-fields">
+            <input id="invite-code" name="code" required maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M4R2YX" aria-describedby="join-error">
+            <button class="button gold-button">Войти по коду</button>
+          </div>
+          <p id="join-error" role="alert" hidden></p>
+        </form>
+      </div>
+    </section>
+    <section class="guide winter-guide" id="how" aria-labelledby="guide-title">
+      <div class="wrap guide-overlay" data-reveal>
+        <header class="guide-heading">
+          <p class="kicker">Три шага</p>
+          <h2 id="guide-title">Как это работает</h2>
+        </header>
+        <ol class="guide-steps" aria-label="Три шага обмена">
+          <li><button type="button" data-guide-step="0" aria-pressed="true" aria-controls="guide-scene">
+            <strong>Соберите компанию</strong>
+            <span>Задайте бюджет и дату вручения. Отправьте друзьям ссылку или код.</span>
+          </button></li>
+          <li><button type="button" data-guide-step="1" aria-pressed="false" aria-controls="guide-scene">
+            <strong>Напишите письмо Санте</strong>
+            <span>Подскажите, чему обрадуетесь. Пожелания увидит ваш даритель.</span>
+          </button></li>
+          <li><button type="button" data-guide-step="2" aria-pressed="false" aria-controls="guide-scene">
+            <strong>Откройте коробку</strong>
+            <span>После жеребьёвки внутри появится имя того, кому вы дарите.</span>
+          </button></li>
+        </ol>
+        <button class="button gold-button" data-action="demo">Попробовать на демо</button>
+      </div>
+      <figure id="guide-scene" class="guide-screen" data-step="0">
+        <video src="/winter-demo.mp4" poster="/winter-demo.webp" preload="metadata" playsinline muted loop controls aria-label="Дети разыгрывают обмен подарками"></video>
+        <figcaption id="guide-caption" aria-live="polite">Соберите компанию</figcaption>
+      </figure>
+    </section>
+    <section id="ideas" class="gift-studio" aria-labelledby="ideas-title">
+      <div class="wrap ideas-layout" data-reveal>
+        <div>
+          <p class="kicker">Подсказка дарителю</p>
+          <h2 id="ideas-title">Что положить<br> под ёлку?</h2>
+          <p>Подберите подарок по интересам или опишите человека своими словами.</p>
+          <div class="idea-fields">
+            <label for="gift-budget">Бюджет
+              <select id="gift-budget">
+                <option value="3000">До 3 000 ₸</option>
+                <option value="5000">До 5 000 ₸</option>
+                <option value="7000" selected>До 7 000 ₸</option>
+                <option value="10000">До 10 000 ₸</option>
+                <option value="20000">До 20 000 ₸</option>
+                <option value="50000">До 50 000 ₸</option>
+              </select>
+            </label>
+            <label for="gift-recipient">Для кого
+              <select id="gift-recipient">
+                <option value="">Любой человек</option>
+                <option value="friend_m">Друг</option>
+                <option value="friend_f">Подруга</option>
+                <option value="sibling">Брат или сестра</option>
+                <option value="parents">Родители</option>
+                <option value="colleague">Коллега</option>
+                <option value="teacher">Учитель</option>
+                <option value="partner_m">Любимый</option>
+                <option value="partner_f">Любимая</option>
+              </select>
+            </label>
+          </div>
+          <div class="gift-preferences">
+            <label>Интерес<select id="gift-interest"><option value="">Любой</option><option>Музыка</option><option>Кино</option><option>Книги</option><option>Фото</option><option>Путешествия</option></select></label>
+            <label>Стиль<select id="gift-vibe"><option value="">Любой</option><option value="cozy">Уют</option><option value="practical">Практичное</option><option value="geek">Для гиков</option><option value="fun">Весёлое</option><option value="sport">Спорт</option><option value="romantic">Романтика</option></select></label>
+            <label>Формат<select id="gift-format"><option>Любой</option><option>Своими руками</option><option>Впечатление</option><option>Вещь</option></select></label>
+            <label>Повод<select id="gift-occasion"><option>Новый год</option><option>День рождения</option><option>Просто так</option></select></label>
+            <label class="gift-custom">Свои пожелания<input id="gift-custom" maxlength="300" placeholder="Например, любит джаз и походы, подарок без сладкого"></label>
+          </div>
+          <button type="button" class="button paper-button" data-action="new-idea">Подобрать ещё</button>
+          <small id="gift-source" role="status">Подбор из коллекции</small>
+        </div>
+        <div class="idea-stage">
+          <article class="idea-note" aria-live="polite" aria-atomic="true">
+            <p id="idea-budget">До 7 000 ₸</p>
+            <h3 id="idea-title">Какао на двоих</h3>
+            <p id="idea-description">Какао, маршмеллоу и две маленькие шоколадки в одной коробке.</p>
+            <button type="button" class="poster-link" data-action="copy-idea">Скопировать идею</button>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="mood" class="lounge-panel" aria-labelledby="lounge-title">
+      <div class="lounge-content">
+    <header class="lounge-title">
+      <h2 id="lounge-title">Новогоднее настроение</h2>
+    </header>
+    <div class="lounge-scene" data-view="standing">
+      <div class="lounge-world">
+        <img class="lounge-room" src="/lounge-room.webp" alt="" fetchpriority="high" width="1536" height="1024">
+        <div class="lounge-tv">
+          <div class="lounge-glass" id="lounge-screen" aria-label="Экран телевизора"></div>
+          <div class="lounge-console" aria-hidden="true"><i></i><i></i><span></span></div>
+        </div>
+      </div>
+      <img class="lounge-sitting" src="/lounge-sitting.webp" alt="" aria-hidden="true">
+      <div class="lounge-actions">
+        <button type="button" id="sit">Сесть на диван</button>
+        <button type="button" id="stand" hidden>Встать с дивана</button>
+      </div>
+    </div>
+    <section class="lounge-program" aria-labelledby="program">
+      <div class="lounge-program-heading">
+        <h3 id="program">Что смотрим?</h3>
+        <a id="external" href="https://rutube.ru/video/cf0c4047358de8ce49ce1fac8bafd75f/" target="_blank" rel="noopener noreferrer">Открыть в RUTUBE ↗</a>
+      </div>
+      <ul class="lounge-channels">
+        <li><button type="button" data-id="cf0c4047358de8ce49ce1fac8bafd75f" aria-pressed="true"><strong>Зима в Простоквашино</strong><span>1984 · Матроскин и Шарик</span></button></li>
+        <li><button type="button" data-id="bf5359ea0a4007d9fa6d3289fa274788" data-format="classic" aria-pressed="false"><strong>Ну, погоди! · Выпуск 8</strong><span>1974 · Новогодний маскарад</span></button></li>
+        <li><button type="button" data-id="7001139120792" data-platform="ok" aria-pressed="false"><strong>Дед Мороз и лето</strong><span>1969 · Дед Мороз впервые видит лето</span></button></li>
+        <li><button type="button" data-id="2947433107861" data-format="classic" data-platform="ok" aria-pressed="false"><strong>Снеговик-почтовик</strong><span>1955 · Письмо Деду Морозу</span></button></li>
+      </ul>
+      <p class="lounge-status" id="lounge-status" role="status"></p>
+    </section>
+      </div>
+    </section>
+    <section class="questions wrap" id="questions" aria-labelledby="questions-title">
+      <div class="questions-snow" aria-hidden="true"></div>
+      <div class="questions-head" data-reveal>
+        <p class="kicker">Коротко о правилах</p>
+        <h2 id="questions-title">Перед жеребьёвкой</h2>
+      </div>
+      <div class="questions-list" data-reveal>
+        <details><summary><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="9" r="2.4"/><circle cx="12" cy="7" r="2.4"/><circle cx="18" cy="9" r="2.4"/><path d="M2.5 18c.6-2.6 2-4 3.5-4s2.9 1.4 3.5 4M8.5 16c.6-2.6 2-4 3.5-4s2.9 1.4 3.5 4M14.5 18c.6-2.6 2-4 3.5-4s2.9 1.4 3.5 4"/></svg></span><span class="q-text">Можно ли играть втроём?</span></summary><p>Да. Для жеребьёвки нужно хотя бы три человека. Состав группы закрывается после её запуска.</p></details>
+        <details><summary><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/><path d="M4 20 20 4"/></svg></span><span class="q-text">Как не назначить друг другу двух конкретных людей?</span></summary><p>Организатор может добавить эту пару в исключения перед жеребьёвкой. Если с заданными правилами распределить подарки нельзя, сайт предложит убрать одно из исключений.</p></details>
+        <details><summary><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle class="q-pupil" cx="12" cy="12" r="3"/></svg></span><span class="q-text">Кто увидит, кому я дарю?</span></summary><p>До раскрытия это видно только вам. В день вручения организатор может открыть имена дарителей всем участникам.</p></details>
+      </div>
+      <div class="questions-coda">
+        <span class="garland-line" aria-hidden="true"></span>
+        <a class="brand" href="/"><span class="brand-sprig" aria-hidden="true">♠</span> Под ёлкой</a>
+        <button class="button gold-button" data-action="create">Создать обмен</button>
+      </div>
+    </section>
+  </main>
+  <main id="room" class="room wrap" hidden></main>
+  <footer class="footer wrap"><span class="garland-line" aria-hidden="true"></span><a class="brand" href="/"><span class="brand-sprig" aria-hidden="true">♠</span> Под ёлкой</a><a href="/#how">Правила игры</a></footer>
+  <dialog id="modal" class="modal"><div id="modal-body"></div></dialog>
+  <dialog id="intro" class="intro" aria-label="Вступление в Лапландию">
+    <video data-source="/intro.mp4" poster="/intro-poster.webp" tabindex="-1" autofocus muted playsinline preload="none" hidden aria-hidden="true"></video>
+    <div class="topper-frame" aria-hidden="true"><canvas></canvas><span>ПОД ЕЛКОЙ</span></div>
+    <button type="button" class="button gold-button intro-play" hidden>Смотреть вступление</button>
+    <button class="button glass intro-skip" data-action="skip">Пропустить вступление</button>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
